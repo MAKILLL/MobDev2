@@ -1,0 +1,101 @@
+<mxfile host="Electron">
+  <diagram id="use-case-book-guide" name="Use Case — BookGuide">
+    <mxGraphModel dx="1100" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sys" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fontStyle=1;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Система: BookGuide (Справочник книг)" vertex="1">
+          <mxGeometry height="740" width="790" x="270" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_login" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Авторизоваться (Login)" vertex="1">
+          <mxGeometry height="50" width="210" x="60" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_register" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Зарегистрироваться (Register)" vertex="1">
+          <mxGeometry height="50" width="210" x="60" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_catalog" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Просмотреть каталог книг&#xa;(dBooks JSON)" vertex="1">
+          <mxGeometry height="55" width="230" x="60" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_search" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Найти книги по запросу&#xa;(dBooks JSON)" vertex="1">
+          <mxGeometry height="55" width="230" x="470" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_details" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Просмотреть страницу книги&#xa;(по ID)" vertex="1">
+          <mxGeometry height="55" width="230" x="470" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_profile" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Просмотреть профиль&#xa;(SharedPreferences)" vertex="1">
+          <mxGeometry height="55" width="230" x="60" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_recognize" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Распознать книгу по обложке&#xa;(TFLite)" vertex="1">
+          <mxGeometry height="55" width="230" x="60" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_get_fav" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Просмотреть избранные книги&#xa;(БД Room)" vertex="1">
+          <mxGeometry height="55" width="240" x="60" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_add_fav" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Добавить книгу в избранное&#xa;(БД Room)" vertex="1">
+          <mxGeometry height="55" width="240" x="60" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_remove_fav" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Удалить книгу из избранного&#xa;(БД Room)" vertex="1">
+          <mxGeometry height="55" width="240" x="470" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_logout" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" value="Выйти из аккаунта&#xa;(Logout)" vertex="1">
+          <mxGeometry height="55" width="230" x="470" y="625" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel_search_ext" edge="1" parent="sys" source="uc_search" style="edgeStyle=none;html=1;dashed=1;endArrow=open;endFill=0;" target="uc_catalog" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_det_cat" edge="1" parent="sys" source="uc_details" style="edgeStyle=none;html=1;dashed=1;endArrow=open;endFill=0;" target="uc_catalog" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_det_fav" edge="1" parent="sys" source="uc_details" style="edgeStyle=none;html=1;dashed=1;endArrow=open;endFill=0;" target="uc_get_fav" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_add_inc" edge="1" parent="sys" source="uc_add_fav" style="edgeStyle=none;html=1;dashed=1;endArrow=open;endFill=0;" target="uc_details" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_rem_ext" edge="1" parent="sys" source="uc_remove_fav" style="edgeStyle=none;html=1;dashed=1;endArrow=open;endFill=0;" target="uc_get_fav" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="actor_guest" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=12;" value="Гость" vertex="1">
+          <mxGeometry height="80" width="40" x="95" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_auth" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=12;" value="Авторизованный&#xa;пользователь" vertex="1">
+          <mxGeometry height="80" width="40" x="95" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="gen_auth_guest" edge="1" parent="1" source="actor_auth" style="endArrow=block;endSize=14;endFill=0;html=1;" target="actor_guest" value="Обобщение">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_g_login" edge="1" parent="1" source="actor_guest" style="endArrow=none;html=1;" target="uc_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_g_reg" edge="1" parent="1" source="actor_guest" style="endArrow=none;html=1;" target="uc_register">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_g_cat" edge="1" parent="1" source="actor_guest" style="endArrow=none;html=1;" target="uc_catalog">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_g_prof" edge="1" parent="1" source="actor_guest" style="endArrow=none;html=1;" target="uc_profile">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_g_rec" edge="1" parent="1" source="actor_guest" style="endArrow=none;html=1;" target="uc_recognize">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_a_getfav" edge="1" parent="1" source="actor_auth" style="endArrow=none;html=1;" target="uc_get_fav">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a_addfav" edge="1" parent="1" source="actor_auth" style="endArrow=none;html=1;" target="uc_add_fav">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a_remfav" edge="1" parent="1" source="actor_auth" style="endArrow=none;html=1;" target="uc_remove_fav">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a_logout" edge="1" parent="1" source="actor_auth" style="endArrow=none;html=1;" target="uc_logout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
