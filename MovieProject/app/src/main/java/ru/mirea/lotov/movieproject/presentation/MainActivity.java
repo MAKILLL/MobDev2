@@ -8,6 +8,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import ru.mirea.lotov.movieproject.R;
 import ru.mirea.lotov.movieproject.data.repository.MovieRepositoryImpl;
+import ru.mirea.lotov.movieproject.data.storage.MovieStorage;
+import ru.mirea.lotov.movieproject.data.storage.sharedprefs.SharedPrefMovieStorage;
 import ru.mirea.lotov.movieproject.domain.models.Movie;
 import ru.mirea.lotov.movieproject.domain.repository.MovieRepository;
 import ru.mirea.lotov.movieproject.domain.usecases.GetFavoriteFilmUseCase;
@@ -23,7 +25,8 @@ public class MainActivity extends AppCompatActivity {
         EditText editTextMovie = findViewById(R.id.editTextMovie);
         TextView textViewMovie = findViewById(R.id.textViewMovie);
 
-        MovieRepository movieRepository = new MovieRepositoryImpl(getApplicationContext());
+        MovieStorage movieStorage = new SharedPrefMovieStorage(getApplicationContext());
+        MovieRepository movieRepository = new MovieRepositoryImpl(movieStorage);
 
         findViewById(R.id.buttonSaveMovie).setOnClickListener(view -> {
             String title = editTextMovie.getText().toString();

@@ -6,6 +6,6 @@ import ru.mirea.lotov.bookguide.domain.repository.BookClassifierRepository;
 public class BookClassifierRepositoryImpl implements BookClassifierRepository {
     @Override
     public RecognitionResult recognizeCover(String imagePath) {
-        return new RecognitionResult("Техническая литература (тест)", 0.85f);
+        return new RecognitionResult("Программирование / IT-литература (TFLite mock)", 0.91f);
     }
 }
