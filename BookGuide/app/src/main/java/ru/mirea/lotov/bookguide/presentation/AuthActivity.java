@@ -7,72 +7,46 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import ru.mirea.lotov.bookguide.R;
-import ru.mirea.lotov.bookguide.data.repository.AuthRepositoryImpl;
-import ru.mirea.lotov.bookguide.data.storage.sharedprefs.SharedPrefUserStorage;
-import ru.mirea.lotov.bookguide.domain.models.UserProfile;
-import ru.mirea.lotov.bookguide.domain.repository.AuthRepository;
-import ru.mirea.lotov.bookguide.domain.usecases.LoginUseCase;
-import ru.mirea.lotov.bookguide.domain.usecases.RegisterUseCase;
 
 public class AuthActivity extends AppCompatActivity {
-
-    private EditText editTextEmail;
-    private EditText editTextPassword;
-    private TextView textViewAuthStatus;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_auth);
 
-        editTextEmail = findViewById(R.id.editTextEmail);
-        editTextPassword = findViewById(R.id.editTextPassword);
-        textViewAuthStatus = findViewById(R.id.textViewAuthStatus);
+        EditText editTextEmail = findViewById(R.id.editTextEmail);
+        EditText editTextPassword = findViewById(R.id.editTextPassword);
+        TextView textViewAuthStatus = findViewById(R.id.textViewAuthStatus);
 
-        AuthRepository authRepository = new AuthRepositoryImpl(
-                getApplicationContext(),
-                new SharedPrefUserStorage(getApplicationContext())
-        );
-        LoginUseCase loginUseCase = new LoginUseCase(authRepository);
-        RegisterUseCase registerUseCase = new RegisterUseCase(authRepository);
+        AuthViewModel viewModel = new ViewModelProvider(this, new BookViewModelFactory(this))
+                .get(AuthViewModel.class);
 
-        AuthRepository.AuthCallback callback = new AuthRepository.AuthCallback() {
-            @Override
-            public void onSuccess(UserProfile profile) {
-                openMainScreen();
-            }
+        viewModel.getAuthSuccess().observe(this, profile -> {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+        });
 
-            @Override
-            public void onError(String message) {
-                textViewAuthStatus.setText(message);
-                textViewAuthStatus.setVisibility(View.VISIBLE);
-            }
-        };
+        viewModel.getAuthError().observe(this, error -> {
+            textViewAuthStatus.setText(error);
+            textViewAuthStatus.setVisibility(View.VISIBLE);
+        });
 
         findViewById(R.id.buttonLogin).setOnClickListener(v ->
-                loginUseCase.execute(
+                viewModel.login(
                         editTextEmail.getText().toString(),
-                        editTextPassword.getText().toString(),
-                        callback
+                        editTextPassword.getText().toString()
                 ));
 
         findViewById(R.id.buttonRegister).setOnClickListener(v ->
-                registerUseCase.execute(
+                viewModel.register(
                         editTextEmail.getText().toString(),
-                        editTextPassword.getText().toString(),
-                        callback
+                        editTextPassword.getText().toString()
                 ));
 
-        findViewById(R.id.buttonGuest).setOnClickListener(v -> {
-            loginUseCase.loginAsGuest();
-            openMainScreen();
-        });
-    }
-
-    private void openMainScreen() {
-        startActivity(new Intent(this, MainActivity.class));
-        finish();
+        findViewById(R.id.buttonGuest).setOnClickListener(v -> viewModel.loginAsGuest());
     }
 }
