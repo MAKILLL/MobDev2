@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import ru.mirea.lotov.bookguide.domain.models.Book;
 import ru.mirea.lotov.bookguide.domain.models.UserProfile;
@@ -23,11 +25,14 @@ public class MainViewModel extends ViewModel {
     private final AddBookToFavoritesUseCase addBookToFavoritesUseCase;
     private final GetUserProfileUseCase getUserProfileUseCase;
 
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
     private final MutableLiveData<UserProfile> userProfile = new MutableLiveData<>();
     private final MutableLiveData<List<Book>> networkBooks = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<Book>> roomFavoriteBooks = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<String> statusMessage = new MutableLiveData<>("Загрузка книг...");
 
-    // MediatorLiveData объединяет данные из двух источников: сети (NetworkApi) и локальной БД (Room)
+    // MediatorLiveData объединяет данные из сети (Retrofit) и локальной БД (Room)
     private final MediatorLiveData<String> combinedFeed = new MediatorLiveData<>();
 
     public MainViewModel(AuthRepository authRepository, BookRepository bookRepository) {
@@ -42,47 +47,37 @@ public class MainViewModel extends ViewModel {
         userProfile.setValue(getUserProfileUseCase.execute());
     }
 
-    public LiveData<UserProfile> getUserProfile() {
-        return userProfile;
-    }
-
-    public LiveData<List<Book>> getNetworkBooks() {
-        return networkBooks;
-    }
-
-    public LiveData<String> getCombinedFeed() {
-        return combinedFeed;
-    }
+    public LiveData<UserProfile> getUserProfile() { return userProfile; }
+    public LiveData<List<Book>> getNetworkBooks() { return networkBooks; }
+    public LiveData<String> getCombinedFeed() { return combinedFeed; }
+    public LiveData<String> getStatusMessage() { return statusMessage; }
 
     public void loadData() {
-        List<Book> remote = getBooksUseCase.execute();
-        networkBooks.setValue(remote);
-
-        UserProfile current = userProfile.getValue();
-        if (current != null && !current.isGuest() && !remote.isEmpty()) {
-            addBookToFavoritesUseCase.execute(remote.get(0));
-        }
-        roomFavoriteBooks.setValue(getFavoriteBooksUseCase.execute());
+        statusMessage.setValue("Загрузка каталога с dBooks API...");
+        // Сетевые запросы выполняем в фоновом потоке, чтобы не блокировать UI
+        executor.execute(() -> {
+            try {
+                List<Book> remote = getBooksUseCase.execute();
+                networkBooks.postValue(remote);
+                roomFavoriteBooks.postValue(getFavoriteBooksUseCase.execute());
+                statusMessage.postValue("Загружено книг: " + remote.size());
+            } catch (Exception e) {
+                statusMessage.postValue("Ошибка загрузки: " + e.getMessage());
+            }
+        });
     }
 
     private void mergeSources() {
         List<Book> remote = networkBooks.getValue();
         List<Book> favs = roomFavoriteBooks.getValue();
+        int remoteCount = remote == null ? 0 : remote.size();
+        int favCount = favs == null ? 0 : favs.size();
+        combinedFeed.setValue("Каталог (Retrofit): " + remoteCount + " | Избранное (Room): " + favCount);
+    }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("Сетевой источник (NetworkApi):\n");
-        if (remote != null) {
-            for (Book b : remote) {
-                sb.append("• ").append(b.getTitle()).append(" — ").append(b.getAuthors()).append("\n");
-            }
-        }
-        sb.append("\nЛокальная БД (Room, избранное): ")
-                .append(favs == null ? 0 : favs.size()).append("\n");
-        if (favs != null) {
-            for (Book b : favs) {
-                sb.append("★ ").append(b.getTitle()).append("\n");
-            }
-        }
-        combinedFeed.setValue(sb.toString());
+    @Override
+    protected void onCleared() {
+        executor.shutdown();
+        super.onCleared();
     }
 }

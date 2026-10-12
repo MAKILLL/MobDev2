@@ -36,8 +36,7 @@ public class MainActivity extends AppCompatActivity {
 
         viewModel.getNetworkBooks().observe(this, adapter::setBooks);
 
-        viewModel.getCombinedFeed().observe(this, summary ->
-                textViewSummary.setText("Данные обновлены через MediatorLiveData (сеть + Room)"));
+        viewModel.getCombinedFeed().observe(this, textViewSummary::setText);
 
         viewModel.loadData();
     }

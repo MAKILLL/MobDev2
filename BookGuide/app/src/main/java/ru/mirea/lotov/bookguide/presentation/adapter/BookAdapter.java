@@ -9,6 +9,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.squareup.picasso.Picasso;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,7 +48,18 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
         holder.titleView.setText(book.getTitle());
         holder.authorView.setText(book.getAuthors());
         holder.subtitleView.setText(book.getSubtitle());
-        holder.coverView.setImageResource(R.drawable.ic_book_placeholder);
+
+        if (book.getImageUrl() != null && !book.getImageUrl().isEmpty()) {
+            Picasso.get()
+                    .load(book.getImageUrl())
+                    .placeholder(R.drawable.ic_book_placeholder)
+                    .error(R.drawable.ic_book_placeholder)
+                    .resize(160, 220)
+                    .centerCrop()
+                    .into(holder.coverView);
+        } else {
+            holder.coverView.setImageResource(R.drawable.ic_book_placeholder);
+        }
 
         holder.itemView.setOnClickListener(v -> {
             if (clickListener != null) {

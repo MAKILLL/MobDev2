@@ -1,90 +1,108 @@
 package ru.mirea.lotov.bookguide.data.network;
 
+import android.util.Log;
+
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-// Замоканный сетевой слой на этапе ПР2-ПР4 (в ПР5 подключаем реальный Retrofit к dBooks API)
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+
+// Сетевой источник данных на Retrofit (https://www.dbooks.org/api/)
 public class NetworkApi {
-    private final List<BookDto> mockBooks = new ArrayList<>();
+    private static final String TAG = "NetworkApi";
+    private static final String BASE_URL = "https://www.dbooks.org/api/";
+
+    private final DBooksApiService apiService;
+    private String lastError = null;
 
     public NetworkApi() {
-        mockBooks.add(new BookDto(
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+        this.apiService = retrofit.create(DBooksApiService.class);
+    }
+
+    public String getLastError() {
+        return lastError;
+    }
+
+    public List<BookDto> fetchBooks() {
+        lastError = null;
+        try {
+            Response<BooksResponseDto> response = apiService.getRecentBooks().execute();
+            if (response.isSuccessful() && response.body() != null && response.body().books != null) {
+                return response.body().books;
+            }
+            lastError = "Ошибка сервера: HTTP " + response.code();
+            Log.e(TAG, lastError);
+        } catch (IOException e) {
+            lastError = "Нет подключения к сети: " + e.getMessage();
+            Log.e(TAG, lastError, e);
+        }
+        return getFallbackBooks();
+    }
+
+    public List<BookDto> searchBooks(String query) {
+        lastError = null;
+        if (query == null || query.trim().isEmpty()) {
+            return fetchBooks();
+        }
+        try {
+            Response<BooksResponseDto> response = apiService.searchBooks(query.trim()).execute();
+            if (response.isSuccessful() && response.body() != null && response.body().books != null) {
+                return response.body().books;
+            }
+            lastError = "Ничего не найдено (HTTP " + response.code() + ")";
+        } catch (IOException e) {
+            lastError = "Ошибка поиска: " + e.getMessage();
+            Log.e(TAG, lastError, e);
+        }
+        return new ArrayList<>();
+    }
+
+    public BookDto fetchBookById(String id) {
+        lastError = null;
+        try {
+            Response<BookDto> response = apiService.getBookDetails(id).execute();
+            if (response.isSuccessful() && response.body() != null) {
+                return response.body();
+            }
+            lastError = "Не удалось загрузить книгу (HTTP " + response.code() + ")";
+        } catch (IOException e) {
+            lastError = "Ошибка загрузки деталей: " + e.getMessage();
+            Log.e(TAG, lastError, e);
+        }
+        for (BookDto dto : getFallbackBooks()) {
+            if (dto.id.equals(id)) return dto;
+        }
+        return getFallbackBooks().get(0);
+    }
+
+    // Резервный список, если запрос не прошел (например, без интернета)
+    private List<BookDto> getFallbackBooks() {
+        List<BookDto> fallback = new ArrayList<>();
+        fallback.add(new BookDto(
                 "1098127463",
                 "Security as Code",
                 "DevSecOps Patterns with AWS",
                 "BK Sarthak Das, Virginia Chu",
                 "https://www.dbooks.org/img/books/1098127463s.jpg",
-                "Практическое руководство по автоматизации безопасности в облачных приложениях и CI/CD.",
+                "Практическое руководство по автоматизации безопасности в облачных приложениях.",
                 "2023", "122", "O'Reilly Media"
         ));
-        mockBooks.add(new BookDto(
+        fallback.add(new BookDto(
                 "1503212300",
                 "Clean Architecture",
                 "A Craftsman's Guide to Software Structure",
                 "Robert C. Martin",
                 "https://www.dbooks.org/img/books/1098127463s.jpg",
-                "Принципы разделения приложения на слои domain, data и presentation и правило зависимостей.",
+                "Принципы разделения приложения на слои domain, data и presentation.",
                 "2017", "432", "Prentice Hall"
         ));
-        mockBooks.add(new BookDto(
-                "149207800X",
-                "Head First Design Patterns",
-                "Building Extensible and Maintainable OO Software",
-                "Eric Freeman, Elisabeth Robson",
-                "https://www.dbooks.org/img/books/1098127463s.jpg",
-                "Понятный разбор основных паттернов проектирования: Observer, Factory, Strategy, Repository.",
-                "2020", "672", "O'Reilly Media"
-        ));
-        mockBooks.add(new BookDto(
-                "0134685997",
-                "Effective Java",
-                "Best Practices for the Java Platform",
-                "Joshua Bloch",
-                "https://www.dbooks.org/img/books/1098127463s.jpg",
-                "Сборник практических рекомендаций по написанию надежного и чистого кода на Java.",
-                "2018", "416", "Addison-Wesley"
-        ));
-        mockBooks.add(new BookDto(
-                "1491950358",
-                "Building Microservices",
-                "Designing Fine-Grained Systems",
-                "Sam Newman",
-                "https://www.dbooks.org/img/books/1098127463s.jpg",
-                "Проектирование распределенных систем, REST API, взаимодействие сервисов и хранение данных.",
-                "2021", "616", "O'Reilly Media"
-        ));
-        mockBooks.add(new BookDto(
-                "1491973897",
-                "Fluent Python",
-                "Clear, Concise, and Effective Programming",
-                "Luciano Ramalho",
-                "https://www.dbooks.org/img/books/1098127463s.jpg",
-                "Глубокий разбор структур данных, моделей объектов и асинхронного программирования.",
-                "2022", "1012", "O'Reilly Media"
-        ));
-    }
-
-    public List<BookDto> fetchBooks() {
-        return new ArrayList<>(mockBooks);
-    }
-
-    public List<BookDto> searchBooks(String query) {
-        List<BookDto> filtered = new ArrayList<>();
-        String q = query == null ? "" : query.trim().toLowerCase();
-        for (BookDto dto : mockBooks) {
-            if (dto.title.toLowerCase().contains(q) || dto.authors.toLowerCase().contains(q)) {
-                filtered.add(dto);
-            }
-        }
-        return filtered;
-    }
-
-    public BookDto fetchBookById(String id) {
-        for (BookDto dto : mockBooks) {
-            if (dto.id.equals(id)) {
-                return dto;
-            }
-        }
-        return mockBooks.get(0);
+        return fallback;
     }
 }
