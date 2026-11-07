@@ -7,9 +7,11 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import ru.mirea.lotov.bookguide.data.repository.AuthRepositoryImpl;
+import ru.mirea.lotov.bookguide.data.repository.BookClassifierRepositoryImpl;
 import ru.mirea.lotov.bookguide.data.repository.BookRepositoryImpl;
 import ru.mirea.lotov.bookguide.data.storage.sharedprefs.SharedPrefUserStorage;
 import ru.mirea.lotov.bookguide.domain.repository.AuthRepository;
+import ru.mirea.lotov.bookguide.domain.repository.BookClassifierRepository;
 import ru.mirea.lotov.bookguide.domain.repository.BookRepository;
 
 public class BookViewModelFactory implements ViewModelProvider.Factory {
@@ -31,8 +33,9 @@ public class BookViewModelFactory implements ViewModelProvider.Factory {
             return (T) new AuthViewModel(authRepository);
         }
         BookRepository bookRepository = new BookRepositoryImpl(appContext);
+        BookClassifierRepository classifierRepository = new BookClassifierRepositoryImpl();
         if (modelClass.isAssignableFrom(MainViewModel.class)) {
-            return (T) new MainViewModel(authRepository, bookRepository);
+            return (T) new MainViewModel(authRepository, bookRepository, classifierRepository);
         }
         throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());
     }

@@ -1,16 +1,16 @@
 package ru.mirea.lotov.bookguide.presentation;
 
 import android.os.Bundle;
-import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import ru.mirea.lotov.bookguide.R;
-import ru.mirea.lotov.bookguide.presentation.adapter.BookAdapter;
+import ru.mirea.lotov.bookguide.presentation.fragments.BookCatalogFragment;
+import ru.mirea.lotov.bookguide.presentation.fragments.BookScannerFragment;
+import ru.mirea.lotov.bookguide.presentation.fragments.FavoritesFragment;
+import ru.mirea.lotov.bookguide.presentation.fragments.ProfileFragment;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -19,25 +19,26 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        TextView textViewTitle = findViewById(R.id.textViewTitle);
-        TextView textViewSummary = findViewById(R.id.textViewSummary);
-        RecyclerView recyclerView = findViewById(R.id.recyclerViewBooks);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        // Инициализируем общую ViewModel на уровне Activity для обмена данными между фрагментами
+        new ViewModelProvider(this, new BookViewModelFactory(this)).get(MainViewModel.class);
 
-        BookAdapter adapter = new BookAdapter(book ->
-                Toast.makeText(this, "Выбрана книга: " + book.getTitle(), Toast.LENGTH_SHORT).show());
-        recyclerView.setAdapter(adapter);
+        if (savedInstanceState == null) {
+            openFragment(new BookCatalogFragment(), false);
+        }
 
-        MainViewModel viewModel = new ViewModelProvider(this, new BookViewModelFactory(this))
-                .get(MainViewModel.class);
+        findViewById(R.id.btnNavCatalog).setOnClickListener(v -> openFragment(new BookCatalogFragment(), true));
+        findViewById(R.id.btnNavFavorites).setOnClickListener(v -> openFragment(new FavoritesFragment(), true));
+        findViewById(R.id.btnNavScanner).setOnClickListener(v -> openFragment(new BookScannerFragment(), true));
+        findViewById(R.id.btnNavProfile).setOnClickListener(v -> openFragment(new ProfileFragment(), true));
+    }
 
-        viewModel.getUserProfile().observe(this, user ->
-                textViewTitle.setText("Каталог книг (" + user.getEmail() + ")"));
-
-        viewModel.getNetworkBooks().observe(this, adapter::setBooks);
-
-        viewModel.getCombinedFeed().observe(this, textViewSummary::setText);
-
-        viewModel.loadData();
+    private void openFragment(Fragment fragment, boolean addToBackStack) {
+        var tx = getSupportFragmentManager().beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.fragment_container, fragment);
+        if (addToBackStack) {
+            tx.addToBackStack(fragment.getClass().getSimpleName());
+        }
+        tx.commit();
     }
 }
