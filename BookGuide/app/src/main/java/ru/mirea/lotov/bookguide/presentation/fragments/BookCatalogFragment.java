@@ -4,29 +4,30 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import ru.mirea.lotov.bookguide.R;
+import ru.mirea.lotov.bookguide.databinding.FragmentBookCatalogBinding;
 import ru.mirea.lotov.bookguide.presentation.BookViewModelFactory;
 import ru.mirea.lotov.bookguide.presentation.MainViewModel;
 import ru.mirea.lotov.bookguide.presentation.adapter.BookAdapter;
 
 public class BookCatalogFragment extends Fragment {
+    private FragmentBookCatalogBinding binding;
     private MainViewModel viewModel;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_book_catalog, container, false);
+        binding = FragmentBookCatalogBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
@@ -36,25 +37,23 @@ public class BookCatalogFragment extends Fragment {
         viewModel = new ViewModelProvider(requireActivity(), new BookViewModelFactory(requireContext()))
                 .get(MainViewModel.class);
 
-        EditText editSearch = view.findViewById(R.id.editTextSearch);
-        TextView textStatus = view.findViewById(R.id.textViewCatalogStatus);
-        RecyclerView recyclerView = view.findViewById(R.id.recyclerViewCatalog);
-        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-
+        binding.recyclerViewCatalog.setLayoutManager(new LinearLayoutManager(requireContext()));
         BookAdapter adapter = new BookAdapter(book -> {
             viewModel.selectBook(book);
-            // Переход на страницу книги с сохранением в бэк-стеке
-            getParentFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, new BookDetailsFragment())
-                    .addToBackStack("book_details")
-                    .commit();
+            Navigation.findNavController(view).navigate(R.id.action_catalog_to_details);
         });
-        recyclerView.setAdapter(adapter);
+        binding.recyclerViewCatalog.setAdapter(adapter);
 
         viewModel.getNetworkBooks().observe(getViewLifecycleOwner(), adapter::setBooks);
-        viewModel.getCombinedFeed().observe(getViewLifecycleOwner(), textStatus::setText);
+        viewModel.getCombinedFeed().observe(getViewLifecycleOwner(), binding.textViewCatalogStatus::setText);
 
-        view.findViewById(R.id.buttonSearch).setOnClickListener(v ->
-                viewModel.searchBooks(editSearch.getText().toString()));
+        binding.buttonSearch.setOnClickListener(v ->
+                viewModel.searchBooks(binding.editTextSearch.getText().toString()));
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

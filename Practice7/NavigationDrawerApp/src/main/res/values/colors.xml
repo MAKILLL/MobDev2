@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="indigo_primary">#312E81</color>
+    <color name="indigo_dark">#1E1B4B</color>
+    <color name="indigo_accent">#6366F1</color>
+    <color name="drawer_bg">#EEF2FF</color>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_catalog">
+
+    <fragment
+        android:id="@+id/nav_catalog"
+        android:name="ru.mirea.lotov.bookguide.presentation.fragments.BookCatalogFragment"
+        android:label="Каталог книг">
+        <action
+            android:id="@+id/action_catalog_to_details"
+            app:destination="@id/nav_details" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_favorites"
+        android:name="ru.mirea.lotov.bookguide.presentation.fragments.FavoritesFragment"
+        android:label="Избранное">
+        <action
+            android:id="@+id/action_favorites_to_details"
+            app:destination="@id/nav_details" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_scanner"
+        android:name="ru.mirea.lotov.bookguide.presentation.fragments.BookScannerFragment"
+        android:label="Сканер обложки" />
+
+    <fragment
+        android:id="@+id/nav_profile"
+        android:name="ru.mirea.lotov.bookguide.presentation.fragments.ProfileFragment"
+        android:label="Профиль" />
+
+    <fragment
+        android:id="@+id/nav_details"
+        android:name="ru.mirea.lotov.bookguide.presentation.fragments.BookDetailsFragment"
+        android:label="Страница книги" />
+</navigation>

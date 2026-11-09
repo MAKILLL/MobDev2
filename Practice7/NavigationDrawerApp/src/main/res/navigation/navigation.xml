@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/navigation"
+    app:startDestination="@id/nav_home">
+
+    <fragment
+        android:id="@+id/nav_home"
+        android:name="ru.mirea.lotov.navigationdrawerapp.HomeFragment"
+        android:label="Читательский дневник" />
+
+    <fragment
+        android:id="@+id/nav_notes"
+        android:name="ru.mirea.lotov.navigationdrawerapp.NotesFragment"
+        android:label="Заметки по книгам" />
+
+    <fragment
+        android:id="@+id/nav_about"
+        android:name="ru.mirea.lotov.navigationdrawerapp.AboutFragment"
+        android:label="О приложении" />
+</navigation>

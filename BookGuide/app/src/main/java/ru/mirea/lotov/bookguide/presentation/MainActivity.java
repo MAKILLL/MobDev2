@@ -3,42 +3,48 @@ package ru.mirea.lotov.bookguide.presentation;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.ui.AppBarConfiguration;
+import androidx.navigation.ui.NavigationUI;
 
 import ru.mirea.lotov.bookguide.R;
-import ru.mirea.lotov.bookguide.presentation.fragments.BookCatalogFragment;
-import ru.mirea.lotov.bookguide.presentation.fragments.BookScannerFragment;
-import ru.mirea.lotov.bookguide.presentation.fragments.FavoritesFragment;
-import ru.mirea.lotov.bookguide.presentation.fragments.ProfileFragment;
+import ru.mirea.lotov.bookguide.databinding.ActivityMainBinding;
 
 public class MainActivity extends AppCompatActivity {
+    private ActivityMainBinding binding;
+    private AppBarConfiguration appBarConfiguration;
+    private NavController navController;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        // Инициализируем общую ViewModel на уровне Activity для обмена данными между фрагментами
+        // Общая ViewModel для фрагментов внутри NavHostFragment
         new ViewModelProvider(this, new BookViewModelFactory(this)).get(MainViewModel.class);
 
-        if (savedInstanceState == null) {
-            openFragment(new BookCatalogFragment(), false);
-        }
+        appBarConfiguration = new AppBarConfiguration.Builder(
+                R.id.nav_catalog,
+                R.id.nav_favorites,
+                R.id.nav_scanner,
+                R.id.nav_profile
+        ).build();
 
-        findViewById(R.id.btnNavCatalog).setOnClickListener(v -> openFragment(new BookCatalogFragment(), true));
-        findViewById(R.id.btnNavFavorites).setOnClickListener(v -> openFragment(new FavoritesFragment(), true));
-        findViewById(R.id.btnNavScanner).setOnClickListener(v -> openFragment(new BookScannerFragment(), true));
-        findViewById(R.id.btnNavProfile).setOnClickListener(v -> openFragment(new ProfileFragment(), true));
+        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment);
+        if (navHostFragment != null) {
+            navController = navHostFragment.getNavController();
+            NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
+            NavigationUI.setupWithNavController(binding.bottomNavView, navController);
+        }
     }
 
-    private void openFragment(Fragment fragment, boolean addToBackStack) {
-        var tx = getSupportFragmentManager().beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(R.id.fragment_container, fragment);
-        if (addToBackStack) {
-            tx.addToBackStack(fragment.getClass().getSimpleName());
-        }
-        tx.commit();
+    @Override
+    public boolean onSupportNavigateUp() {
+        return (navController != null && NavigationUI.navigateUp(navController, appBarConfiguration))
+                || super.onSupportNavigateUp();
     }
 }
